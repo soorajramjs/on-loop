@@ -83,6 +83,18 @@ export async function artistSongs(id: number): Promise<Song[]> {
   return rows.filter(r => r.wrapperType === 'track' && r.kind === 'song').map(toSong);
 }
 
+/** Artists by Apple id, in the order given, with a cover from their best-known album (for share links). */
+export async function artistsById(ids: number[]): Promise<Artist[]> {
+  if (!ids.length) return [];
+  type Row = ITTrack & { collectionId?: number };
+  const rows = await get<Row>(`/lookup?country=IN&entity=album&limit=1&id=${ids.join(',')}`, DAY * 7);
+  return ids.flatMap(id => {
+    const a = rows.find(r => r.wrapperType === 'artist' && r.artistId === id);
+    const c = rows.find(r => r.wrapperType === 'collection' && r.artistId === id);
+    return a ? [{ id, name: a.artistName, genre: a.primaryGenreName ?? '', art: bigArt(c?.artworkUrl100, 600) }] : [];
+  });
+}
+
 /** Find one specific song (used for the mood song pool). */
 export async function findSong(title: string, artist: string): Promise<Song | null> {
   const rows = await get<ITTrack>(`/search?country=IN&entity=song&limit=15&term=${encodeURIComponent(`${title} ${artist}`)}`, DAY * 7);

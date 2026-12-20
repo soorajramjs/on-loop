@@ -11,6 +11,7 @@ import MatchHome from './MatchHome';
 import MatchResult from './MatchResult';
 import { makePairCard } from './pair-card';
 import Share, { makeCard } from './Share';
+import { matchCode, signCode } from '@/lib/link';
 import { makeSignCard } from './sign-card';
 import { SIGNS } from '@/lib/signs';
 import Video from './Video';
@@ -66,6 +67,16 @@ export default function OnLoop({ chart }: { chart: Chart }) {
     stop(); if (!meMatch.length && top5.length) setMeMatch(top5);
     setError(''); setView('match'); scrollTo(0, 0);
   }
+  // share links land here: /?with=<ids> opens "Do our playlists match?" with the sharer's five filled in
+  useEffect(() => {
+    const sp = new URLSearchParams(location.search);
+    const w = sp.get('with');
+    if (!w && !sp.get('match')) return;
+    history.replaceState(null, '', '/');
+    queueMicrotask(() => { setError(''); setView('match'); });
+    if (w) fetch(`/api/artists?ids=${encodeURIComponent(w)}`).then(r => r.json()).then((d: { artists?: Artist[] }) => { if (d.artists?.length) setThem(d.artists); }).catch(() => {});
+  }, []);
+
   async function runPair() {
     try {
       const data = await withLoading(PAIR_STEPS, [...meMatch, ...them].map(a => a.art), () => post('/api/pair', { me: meMatch, them, theirName: theirName.trim() || undefined }));
@@ -94,15 +105,17 @@ export default function OnLoop({ chart }: { chart: Chart }) {
         kicker: 'My song right now says', title: songRead.moment.title, subtitle: `${songRead.song.title} · ${songRead.artist.name}`,
         covers: [songRead.song.art], stats: songRead.receipts.slice(0, 3), color: songRead.moment.color, shareText: '',
       };
-      return { make: () => makeCard(card), text: `My song right now is ${songRead.song.title}, which apparently makes this "${songRead.moment.title}". What's on your loop?` };
+      return { link: undefined as string | undefined, make: () => makeCard(card), text: `My song right now is ${songRead.song.title}, which apparently makes this "${songRead.moment.title}". What's on your loop?` };
     }
     if (view === 'pair' && pair) return {
       make: () => makePairCard(pair),
       text: `Our playlists are a ${pair.score}% match. Do yours match?`,
+      link: `${location.origin}/m/${matchCode(pair)}`,
     };
     if (view === 'result' && read) return {
       make: () => makeSignCard(read),
       text: `My playlist sign is ${SIGNS[read.sign].title}. What's yours?`,
+      link: `${location.origin}/s/${signCode(read)}`,
     };
     return null;
   }, [view, read, songRead, pair]);
@@ -143,7 +156,7 @@ export default function OnLoop({ chart }: { chart: Chart }) {
           </div>
         </div>
       )}
-      {sharing && share && <Share make={share.make} shareText={share.text} onClose={() => setSharing(false)} />}
+      {sharing && share && <Share make={share.make} shareText={share.text} link={share.link} onClose={() => setSharing(false)} />}
       {watching && read && <Video read={read} onClose={() => setWatching(false)} onShare={() => { setWatching(false); setSharing(true); }} />}
     </>
   );

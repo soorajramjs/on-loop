@@ -3,7 +3,7 @@
 const PAGES = ['https://kworb.net/spotify/listeners.html', 'https://kworb.net/spotify/listeners2.html'];
 
 export const norm = (s: string) =>
-  s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/&amp;/g, '&').replace(/[^a-z0-9]+/g, ' ').trim();
+  s.toLowerCase().replace(/ł/g, 'l').replace(/ø/g, 'o').replace(/æ/g, 'ae').replace(/ß/g, 'ss').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/&amp;/g, '&').replace(/[^a-z0-9]+/g, ' ').trim();
 
 let memo: { at: number; map: Map<string, { listeners: number; rank: number }> } | null = null;
 

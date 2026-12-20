@@ -45,6 +45,8 @@ Without them, genre rules rate the artists and unmatched feelings fall back to "
 - Six come from facts, and grow with how strongly the fact holds: older artists (Loyal Heart), artists who only got going in the last five years (Trendsetter), film music (Storyteller), the world's 300 biggest artists with an easy, bright sound (Crowd Pleaser), artists outside the world's top 2,500 (Crate Digger), and three or more languages (Restless Explorer).
 - A clear, strong sound beats a weak fact, and a strong fact beats a middling sound. The top score is your sign, and the next one is your B-side.
 - The weights were tuned on 40 very different fives (Bollywood, Punjabi, Tamil and Malayalam film, ghazals, indie, pop, hip-hop, metal, K-pop, classical): every sign came up, none more than 5 times in 40.
+- "Why we think so" has no "rarest pick" line: the listener chart only covers the world's top 5,000 artists, so everyone outside it ties and there is no honest way to rank them. Rarity still counts towards The Crate Digger.
+- "Your five, one by one" gives each artist their own sign (from their own sound, film share, age and reach), then marks the heart of your sign, the artist pulling you to your B-side, and the odd one out (the one furthest in sound from the other four).
 - If Apple only labels an artist "Rock" or "Pop", the language is read from their song titles ("Dil Mere" is Hindi), so bands like The Local Train aren't marked English.
 - "Why we think so" names the two artists that pull hardest towards your sign, then your languages and your rarest pick.
 - **Song of the week** comes from the mood pool for your sign, in your main language, and changes every Monday.
@@ -81,6 +83,15 @@ Sample screenshots for testing go in `data/samples/` (git-ignored).
 ## Deploy
 
 It's a standard Next.js 16 app and runs on Vercel's Hobby plan. Add the two Switchboard variables in the project settings if you want AI ratings for artists' sound.
+
+Share links (`/s/…` for a sign, `/m/…` for a match) need absolute URLs for their preview images. On Vercel the production URL is picked up on its own; on a custom domain, set `NEXT_PUBLIC_SITE_URL` (for example `https://onloop.example`).
+
+## How share links work
+
+- Nothing is stored. The link itself carries the result: the sign, the B-side, each artist's three sound ratings and their Apple ids (and for a match, the score, both signs and the names typed).
+- Opening a link looks the artists up again by id and shows the result as it was shared, with buttons to read your own sign or to match your playlist with theirs (their five come pre-filled).
+- Each link has its own 1200 × 630 preview image (`opengraph-image.tsx`), so WhatsApp, iMessage and X show the sign or the score, not just a URL.
+- Song reads ("Playing now") share the card only, with a link to the home page.
 
 ## Tuning the read
 

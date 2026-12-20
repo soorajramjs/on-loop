@@ -65,6 +65,21 @@ export default function Result({ read, onShare, onWatch, onEdit }: Props) {
       </section>
 
       <section className="row reveal">
+        <h2>Your five, one by one</h2>
+        <div className="five">
+          {read.five.map(f => (
+            <div className={'fv' + (f.role ? ' ' + f.role : '')} key={f.name} style={signVars(f.sign)}>
+              <img src={f.art.replace('600x600', '300x300')} alt="" />
+              {f.role && <span className="fv-role">{f.role === 'heart' ? 'Heart of it' : f.role === 'bside' ? 'Your B-side' : 'Odd one out'}</span>}
+              <h3>{f.name}</h3>
+              <div className="fv-sign"><Glyph sign={f.sign} size={15} />On their own: {SIGNS[f.sign].title.replace(/^The /, '')}</div>
+              <p>{f.line}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="row reveal">
         <h2>Your reading</h2>
         <div className="reading">
           <div className="rd strength"><span>Your strength</span><p>{S.strength}</p></div>

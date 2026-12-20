@@ -86,7 +86,8 @@ No AI writes the read. Every line is written by hand for each sign, and the rece
 | **Artist search** in any language, with covers | **Screenshot reader**: history or playlist, read in your browser, never uploaded |
 | **Loading screen**: "Listening to your music on loop…" | **Works with** Spotify, YouTube Music, JioSaavn, Apple Music, Amazon Music screenshots |
 | **Playing now**: type a song or paste its link, get a one-song read | **Links** from Spotify, YouTube, YouTube Music, Apple Music, JioSaavn |
-| **Playlist sign** from 8, with a B-side | **Why we think so**: three receipts from your artists |
+| **Playlist sign** from 12, with a B-side | **Why we think so**: three receipts from your artists |
+| **Your five, one by one**: each artist's own sign, plus the heart of it, your B-side and the odd one out | **Share links** for signs and matches, with a WhatsApp preview image. Nothing stored: the link carries the result |
 | **Strength, watch-out, green flag, red flag** | **Best match and clash** with the other signs |
 | **Song of the week**, picked for your sign, new every Monday | |
 | **Sound-print share card**, story-sized PNG, one tap | **Video**: seven animated slides over your own top song |
@@ -140,6 +141,7 @@ Open http://localhost:3000. No keys are needed. To let typed feelings fall back 
 | `src/lib/kworb.ts` | Spotify monthly listeners for the top 5,000 artists, cached |
 | `src/lib/screenshot.ts` | Picks artist names out of screenshot text: smaller lines, separators, app buttons |
 | `src/components/ScreenshotDrop.tsx` | Drop, paste or pick a screenshot; reads it in the browser with Tesseract.js |
+| `src/lib/link.ts` | Share links: packs a sign or a match into a short URL and reads it back |
 | `src/lib/nowplaying.ts` | Share link → song, and the one-song read (moments and receipts) |
 | `src/lib/chart.ts` | Apple Music's most-played charts: India's for Playing now, an 80/20 India and global mix for the home page |
 | `src/components/` | Home, Result, SoundPrint, the match pages and cards, Share, Video, and the shared audio player |

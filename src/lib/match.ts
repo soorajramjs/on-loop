@@ -6,6 +6,7 @@ import { SIGNS } from './signs';
 import { songsFor } from './moods';
 import { norm } from './kworb';
 import { askJSON } from './switchboard';
+import { verdictFor } from './link';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** "You play" / "Priya plays" */
@@ -33,9 +34,7 @@ export async function matchRead(meIn: Artist[], themIn: Artist[], myName: string
   const rel = me.sign === them.sign ? 'same' : A.match === them.sign || B.match === me.sign ? 'match' : A.clash === them.sign || B.clash === me.sign ? 'clash' : 'other';
   const signs = { same: .85, match: 1, clash: .15, other: .55 }[rel];
   const score = Math.round(30 + (sound * .35 + lang * .25 + Math.min(1, sharedA.length / 2) * .2 + signs * .2) * 68);
-  const verdict = score >= 85 ? 'Same playlist, different phones.' : score >= 72 ? 'You\'d share earphones without asking.'
-    : score >= 58 ? 'You\'d agree on the road-trip playlist. Mostly.' : score >= 44 ? 'You\'d fight over the aux, and both secretly enjoy it.'
-    : 'Opposites. You\'ll each have a lot to play the other.';
+  const verdict = verdictFor(score);
 
   // --- where you meet, where you don't
   const meet: string[] = sharedA.map(a => `You both picked ${a.name}.`);

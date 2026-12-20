@@ -1,6 +1,6 @@
 // The read engine: five artists in, a playlist sign out. Facts come from the catalogue; only the artists' sound can come from Switchboard.
-import type { Artist, ArtistFacts, Read, Receipt, Song, Mood } from './types';
-import { SIGN_KEYS, type SignKey } from './signs';
+import type { Artist, ArtistFacts, FiveRole, Read, Receipt, Song, Mood } from './types';
+import { SIGNS, SIGN_KEYS, type SignKey } from './signs';
 import { vibesFor, type Vibe } from './vibe';
 import { songsFor } from './moods';
 import { artistSongs } from './itunes';
@@ -98,6 +98,36 @@ const M = (n: number) => n >= 1e6 ? `${Math.round(n / 1e6)} million` : `${Math.r
 
 type F = ArtistFacts & { rank?: number; noData?: boolean; v: Vibe };
 
+type V3 = [number, number, number];
+const age = (y: number) => Math.max(0, Math.min(1, (NOW - y - 12) / 18)); // 12 years old → 0, 30 → 1
+// the six sound signs, as directions in (energy, brightness, depth)
+const SOUND: [SignKey, V3][] = [
+  ['romantic', [-1, -1, -.2]], ['thinker', [-.6, -.6, 1.2]], ['daydreamer', [-1, 1, 0]],
+  ['spark', [1, 1, -.6]], ['storm', [1, -1, .1]], ['maximalist', [1, -.1, 1.1]],
+];
+// how far x (steps from a typical five) leans towards each sound sign
+function soundScores(x: V3) {
+  return Object.fromEntries(SOUND.map(([k, v]) => [k, (x[0] * v[0] + x[1] * v[1] + x[2] * v[2]) / Math.hypot(...v)])) as Record<'romantic' | 'thinker' | 'daydreamer' | 'spark' | 'storm' | 'maximalist', number>;
+}
+// one artist's own sign scores: their sound, plus the facts that can hold for one artist
+function artistScores(a: F, haveListeners: boolean): Record<SignKey, number> {
+  // single artists are rated in whole steps, so they swing wider than an average of five
+  const x: V3 = [(a.v.energy - .55) / .4, (a.v.bright - .55) / .4, (a.v.depth - .55) / .4];
+  return {
+    ...soundScores(x),
+    loyal: age(a.year) >= .7 ? 1.1 * age(a.year) : 0,
+    trendsetter: a.year >= NOW - 5 ? .95 : 0,
+    storyteller: a.filmShare >= .3 ? .8 + a.filmShare * .4 : 0,
+    crowd: haveListeners && (a.rank ?? 99999) <= 100 ? .75 + .4 * Math.max(0, x[1]) - .3 * Math.max(0, x[2]) : 0,
+    digger: haveListeners && a.listeners === null ? .85 : 0,
+    explorer: 0,
+  };
+}
+const topOf = (sc: Record<SignKey, number>) => SIGN_KEYS.reduce((b, k) => sc[k] > sc[b] ? k : b, SIGN_KEYS[0]);
+// a typical five's averages and spread, from 40 very different test fives
+const TYPICAL = { energy: [.553, .192], bright: [.527, .179], depth: [.6, .177] } as const;
+const phi = (z: number) => 1 / (1 + Math.exp(-1.702 * z)); // share of fives below z
+
 /** Song of the week: picked for the sign, in your languages, rotating every Monday. */
 const SIGN_MOOD: Record<SignKey, Mood> = {
   romantic: 'falling for someone', spark: 'just vibing', storm: 'grinding at work', thinker: 'new city',
@@ -137,19 +167,12 @@ export async function readMusic(input: Artist[]): Promise<Read> {
   // steps from a typical five). Context signs grow with how strongly the fact holds (old artists, film
   // music, big names, rare names, new names, many languages). A loud, clear sound beats a weak fact,
   // and a strong fact beats a middling sound. Tuned on 40 very different fives so all twelve come up.
-  const x = [(E - .55) / .25, (B - .55) / .25, (D - .55) / .25];
-  const toward = (v: [number, number, number]) => { const n = Math.hypot(...v); return (x[0] * v[0] + x[1] * v[1] + x[2] * v[2]) / n; };
+  const x: V3 = [(E - .55) / .25, (B - .55) / .25, (D - .55) / .25];
   const step = (n: number, from: number) => Math.max(0, n - from) / (5 - from);
-  const age = (y: number) => Math.max(0, Math.min(1, (NOW - y - 12) / 18)); // 12 years old → 0, 30 → 1
   const oldness = A.reduce((t, a) => t + age(a.year), 0);
   const fresh = A.filter(a => a.year >= NOW - 5).length;
   const score: Record<SignKey, number> = {
-    romantic: toward([-1, -1, -.2]),
-    thinker: toward([-.6, -.6, 1.2]),
-    daydreamer: toward([-1, 1, 0]),
-    spark: toward([1, 1, -.6]),
-    storm: toward([1, -1, .1]),
-    maximalist: toward([1, -.1, 1.1]),
+    ...soundScores(x),
     loyal: 1.35 * step(oldness, 2),
     trendsetter: 1.45 * step(fresh, 2),
     // classic film music (old and film-heavy) leans to Storyteller over plain sound
@@ -163,7 +186,7 @@ export async function readMusic(input: Artist[]): Promise<Read> {
   const sign = ranked[0][1] > .2 ? ranked[0][0] : (B >= .55 ? 'daydreamer' : 'romantic');
   const rising = ranked.find(([k]) => k !== sign)![0];
 
-  // why we think so: the two artists that pull hardest towards your sign, then language and rarity
+  // why we think so: the two artists that pull hardest towards your sign, how your sound compares, then language
   const receipts: Receipt[] = [];
   const pair = (fn: (a: F) => number) => [...A].sort((a, b) => fn(b) - fn(a)).slice(0, 2);
   const two = (xs: F[]) => xs.map(a => a.name).join(' and ');
@@ -184,17 +207,50 @@ export async function readMusic(input: Artist[]): Promise<Read> {
   if (sign === 'trendsetter') { const p = A.filter(a => a.year >= NOW - 5); receipts.push({ art: p[0].art, line: `${listOf(p.map(a => a.name))} only really got going in the last few years. You got there early.` }); }
   const styles = genres.filter(g => !langFromLabel(g) && !INDIAN_VAGUE.has(g));
   if (sign === 'explorer' && styles.length >= 3) receipts.push({ art: A[1]?.art ?? A[0].art, line: `${listOf(styles.slice(0, 4))}, all in one top five.` });
+  // where your sound sits against other fives: the one meter furthest from typical
+  const axes = [
+    ['energy', 'Louder', 'Calmer'], ['bright', 'Brighter', 'More bittersweet'], ['depth', 'More layered', 'Simpler and catchier'],
+  ] as const;
+  const zs = axes.map(([k, hi, lo]) => { const z = (vibe[k] - TYPICAL[k][0]) / TYPICAL[k][1]; return { k, z, word: z > 0 ? hi : lo }; });
+  const far = zs.sort((a, b) => Math.abs(b.z) - Math.abs(a.z))[0];
+  if (Math.abs(far.z) >= .8) {
+    const n = Math.min(9, Math.round(phi(Math.abs(far.z)) * 10));
+    const lead = [...A].sort((a, b) => (b.v[far.k] - a.v[far.k]) * Math.sign(far.z))[0];
+    receipts.push({ art: lead.art, line: `${far.word} than about ${n} in 10 top fives, and ${lead.name} is a big part of why.` });
+  }
   receipts.push({
     art: A.find(a => a.language === top.name)!.art,
     line: languages.length === 1 ? `Your playlist only speaks ${top.name}.` : `Your playlist speaks ${listOf(languages.map(l => l.name))}.`,
   });
-  if (deepCut && receipts.length < 3) receipts.push({
-    art: deepCut.art,
-    line: deepCut.listeners === null ? `Your rarest pick is ${deepCut.name}. Not even in the world's top 5,000 artists.`
-      : deepCut.listeners > 30e6 ? `Even your rarest pick, ${deepCut.name}, has ${M(deepCut.listeners)} listeners a month.`
-      : `Your rarest pick is ${deepCut.name}, with ${M(deepCut.listeners)} listeners a month.`,
-  });
   if (receipts.length < 3 && filmCount >= 1 && sign !== 'storyteller') receipts.push({ art: A.find(a => a.filmShare >= .3)!.art, line: `${W[filmCount]} of your five ${filmCount === 1 ? 'makes' : 'make'} film music.` });
+
+  // your five, one by one: each artist's own sign, and the part they play in yours
+  const own = A.map(a => artistScores(a, haveListeners));
+  // an explorer's heart is whoever brings a language nobody else in the five speaks
+  A.forEach((a, i) => { own[i].explorer = langCount.get(a.language) === 1 ? 1 + (INDIAN_LANGS.has(a.language) ? 0 : .1) : 0; });
+  const pick = (fn: (i: number) => number, not: number[]) => A.map((_, i) => i).filter(i => !not.includes(i)).sort((p, q) => fn(q) - fn(p))[0];
+  const heart = pick(i => own[i][sign], []);
+  const bside = pick(i => own[i][rising], [heart]);
+  // the odd one out: furthest in sound from the other four
+  const dist = (i: number) => { const o = A.filter((_, j) => j !== i); const m = (k: 'energy' | 'bright' | 'depth') => o.reduce((t, a) => t + a.v[k], 0) / o.length; return Math.hypot(A[i].v.energy - m('energy'), A[i].v.bright - m('bright'), A[i].v.depth - m('depth')); };
+  const odd = pick(dist, [heart, bside]);
+  const oddWord = () => {
+    const o = A.filter((_, j) => j !== odd), a = A[odd];
+    const d = (['energy', 'bright', 'depth'] as const).map(k => [k, a.v[k] - o.reduce((t, b) => t + b.v[k], 0) / o.length] as const).sort((p, q) => Math.abs(q[1]) - Math.abs(p[1]))[0];
+    return ({ energy: ['loudest', 'calmest'], bright: ['brightest', 'darkest'], depth: ['most layered', 'simplest'] } as const)[d[0]][d[1] > 0 ? 0 : 1];
+  };
+  const RS = SIGNS[rising];
+  const short = (k: SignKey) => SIGNS[k].title.replace(/^The /, '');
+  const five: FiveRole[] = A.map((a, i) => {
+    const mine = topOf(own[i]);
+    const role = i === heart ? 'heart' : i === bside ? 'bside' : i === odd && dist(odd) > .25 ? 'odd' : null;
+    const line = role === 'heart' ? (sign === 'explorer' ? `The only one in ${a.language}. That's the Restless Explorer in you.` : `The most ${short(sign)} of your five. This is where your sign comes from.`)
+      : role === 'bside' ? `Pulls you towards your B-side, ${RS.title}.`
+      : role === 'odd' ? `The odd one out: the ${oddWord()} of your five. Every ${short(sign)} keeps one.`
+      : mine === sign ? `Backs up your ${short(sign)} side.`
+      : `Adds a little ${short(mine)} to the mix.`;
+    return { name: a.name, art: a.art, sign: mine, role, line };
+  });
 
   // song of the week
   const pool = await songsFor(SIGN_MOOD[sign], languages.map(l => l.name), []).catch(() => [] as Song[]);
@@ -208,5 +264,5 @@ export async function readMusic(input: Artist[]): Promise<Read> {
   const weekSong = list.length ? list[weekNo() % list.length] : null;
 
   const soundtrack = A.find(a => a.topSong?.preview)?.topSong ?? null;
-  return { sign, rising, receipts: receipts.slice(0, 3), weekSong, vibe, artists: A, languages, deepCut, filmCount, genres, soundtrack };
+  return { sign, rising, receipts: receipts.slice(0, 3), five, weekSong, vibe, artists: A, languages, deepCut, filmCount, genres, soundtrack };
 }

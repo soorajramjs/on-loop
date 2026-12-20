@@ -29,11 +29,14 @@ export type ArtistFacts = Artist & {
 export type Insight = { n: string; label: string; line: string; art: string }; // song read receipts
 
 export type Receipt = { line: string; art: string };
+/** One of your five artists: their own sign on their own, and the part they play in yours. */
+export type FiveRole = { name: string; art: string; sign: SignKey; role: 'heart' | 'bside' | 'odd' | null; line: string };
 
 export type Read = {
   sign: SignKey;
   rising: SignKey;
   receipts: Receipt[];         // "why we think so"
+  five: FiveRole[];            // your five, one by one
   weekSong: Song | null;       // song of the week, changes every Monday
   vibe: { energy: number; bright: number; depth: number; source: 'ai' | 'genre' | 'mixed' };
   artists: ArtistFacts[];
