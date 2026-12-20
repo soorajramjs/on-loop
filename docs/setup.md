@@ -41,7 +41,11 @@ Without them, genre rules rate the artists and unmatched feelings fall back to "
 ## How the playlist sign works
 
 - Each artist gets three scores from 0 to 1: energy, brightness and depth (the three sound dimensions in Greenberg et al., 2016).
-- Every sign gets a score from those averages and from the facts: languages (Restless Explorer), artists 15+ years old (Loyal Heart), the world's 300 biggest artists (Crowd Pleaser), film composers (Storyteller). The top score is your sign, and the next one is your B-side.
+- There are twelve signs. Six come from the sound: how far your five's averages sit from a typical five, and in which direction (calm and bittersweet is The Quiet Romantic, loud and bright is The Spark, loud and layered is The Maximalist, and so on).
+- Six come from facts, and grow with how strongly the fact holds: older artists (Loyal Heart), artists who only got going in the last five years (Trendsetter), film music (Storyteller), the world's 300 biggest artists with an easy, bright sound (Crowd Pleaser), artists outside the world's top 2,500 (Crate Digger), and three or more languages (Restless Explorer).
+- A clear, strong sound beats a weak fact, and a strong fact beats a middling sound. The top score is your sign, and the next one is your B-side.
+- The weights were tuned on 40 very different fives (Bollywood, Punjabi, Tamil and Malayalam film, ghazals, indie, pop, hip-hop, metal, K-pop, classical): every sign came up, none more than 5 times in 40.
+- If Apple only labels an artist "Rock" or "Pop", the language is read from their song titles ("Dil Mere" is Hindi), so bands like The Local Train aren't marked English.
 - "Why we think so" names the two artists that pull hardest towards your sign, then your languages and your rarest pick.
 - **Song of the week** comes from the mood pool for your sign, in your main language, and changes every Monday.
 - All sign copy lives in `src/lib/signs.ts`. Edit it there.

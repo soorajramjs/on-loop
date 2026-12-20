@@ -1,7 +1,8 @@
-// The eight playlist signs. Pure data, safe to import on the client.
+// The twelve playlist signs. Pure data, safe to import on the client.
 // Voice: warm, two-sided, about who you are and how you listen. Never a mood or health read.
 
-export type SignKey = 'romantic' | 'spark' | 'storm' | 'thinker' | 'explorer' | 'loyal' | 'crowd' | 'storyteller';
+export type SignKey = 'romantic' | 'spark' | 'storm' | 'thinker' | 'explorer' | 'loyal' | 'crowd' | 'storyteller'
+  | 'daydreamer' | 'maximalist' | 'digger' | 'trendsetter';
 
 export type Sign = {
   key: SignKey;
@@ -104,7 +105,7 @@ export const SIGNS: Record<SignKey, Sign> = {
     watch: 'Saying no to something new before one full listen.',
     green: 'Still remembers your favourite song from years ago.',
     red: 'Has said "they don\'t make music like this anymore".',
-    match: 'romantic', clash: 'explorer',
+    match: 'romantic', clash: 'trendsetter',
     matchWhy: 'They hold on to things the way you do.',
     clashWhy: 'They\'ll have a new favourite artist by Friday.',
   },
@@ -118,7 +119,7 @@ export const SIGNS: Record<SignKey, Sign> = {
     watch: 'Letting the room pick when you know a better song.',
     green: 'Knows every word to the song everyone\'s singing.',
     red: 'Has never heard of the band you\'re about to recommend.',
-    match: 'spark', clash: 'thinker',
+    match: 'spark', clash: 'digger',
     matchWhy: 'Together you\'re the whole party.',
     clashWhy: 'They\'ll call your favourite song "a bit obvious".',
   },
@@ -135,6 +136,62 @@ export const SIGNS: Record<SignKey, Sign> = {
     match: 'romantic', clash: 'storm',
     matchWhy: 'They\'ll feel the scene with you.',
     clashWhy: 'They\'ll turn your slow-motion moment into a mosh pit.',
+  },
+  daydreamer: {
+    key: 'daydreamer', title: 'The Daydreamer', numeral: 'XIV', color: '#8fd8ff', ink: '#001522',
+    glyph: 'M7 19a5 5 0 0 1-.9-9.92A6.5 6.5 0 0 1 18.4 8.6 5.2 5.2 0 0 1 17.5 19z',
+    traits: ['Easygoing', 'Hopeful', 'Unhurried'],
+    line: "You don't rush anything. You'd pick a long drive with the windows down over a loud night out, and you're better company for it.",
+    rising: 'Somewhere in there is a slow Sunday morning.',
+    strength: 'You make everyone around you slow down a little.',
+    watch: 'Drifting off when someone needs a straight answer.',
+    green: 'Has one playlist for rainy windows and one for sunny ones.',
+    red: 'Will put on acoustic covers at a party.',
+    match: 'romantic', clash: 'storm',
+    matchWhy: 'They\'ll sit through the slow songs with you.',
+    clashWhy: 'To them, a quiet song is one that hasn\'t started yet.',
+  },
+  maximalist: {
+    key: 'maximalist', title: 'The Maximalist', numeral: 'XI', color: '#b77bff', ink: '#12002a',
+    glyph: 'M2.5 13h3.5v9H2.5zM7.75 7h3.5v15h-3.5zM13 2h3.5v20H13zM18.25 9h3.5v13h-3.5z',
+    traits: ['Ambitious', 'Intense', 'Detail-obsessed'],
+    line: "You want it big and you want it built properly. A seven-minute song doesn't scare you. That's the point.",
+    rising: 'You always want one more layer.',
+    strength: 'You notice the work that went into things.',
+    watch: 'Calling a three-minute song "a bit thin".',
+    green: 'Tells you to put headphones on for this one.',
+    red: 'Has a favourite guitar solo, and a reason for it.',
+    match: 'thinker', clash: 'crowd',
+    matchWhy: 'They\'ll catch every detail you point out.',
+    clashWhy: 'They\'ll ask for something shorter.',
+  },
+  digger: {
+    key: 'digger', title: 'The Crate Digger', numeral: 'IX', color: '#ece3cf', ink: '#1a1408',
+    glyph: 'M10 2.5a7.5 7.5 0 1 0 4.55 13.46l5.74 5.74 1.42-1.42-5.74-5.74A7.5 7.5 0 0 0 10 2.5zm0 3a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z',
+    traits: ['Independent', 'Particular', 'Generous'],
+    line: "You'd rather find it than be handed it. Half the songs your friends love, they heard from you first.",
+    rising: 'You always know one band nobody\'s heard of.',
+    strength: 'You find the good stuff before anyone else does.',
+    watch: 'Going off a band the week they get famous.',
+    green: 'Sends you a song with no views, and is right about it.',
+    red: 'Says "their early stuff was better".',
+    match: 'explorer', clash: 'crowd',
+    matchWhy: 'They\'ll actually press play on what you send.',
+    clashWhy: 'They\'ve only ever heard the top fifty.',
+  },
+  trendsetter: {
+    key: 'trendsetter', title: 'The Trendsetter', numeral: 'I', color: '#4f8dff', ink: '#00081a',
+    glyph: 'M6 3h15v15h-3V8.12L5.06 21.06l-2.12-2.12L15.88 6H6z',
+    traits: ['Quick', 'Plugged in', 'Bold'],
+    line: "You're onto it before it's everywhere. By the time your friends find a song, you've moved two songs ahead.",
+    rising: 'You always know what\'s coming next.',
+    strength: 'You keep everyone around you current.',
+    watch: 'Dropping a song the moment everyone else finds it.',
+    green: 'Sends you next month\'s big song today.',
+    red: 'Has never played anything from before 2020.',
+    match: 'spark', clash: 'loyal',
+    matchWhy: 'They\'ll play your new find on repeat with you.',
+    clashWhy: 'They\'re still on the songs from school.',
   },
 };
 

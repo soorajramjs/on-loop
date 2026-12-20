@@ -11,6 +11,7 @@ export type Song = {
   preview: string | null;
   id?: number;       // iTunes track id
   artistId?: number;
+  album?: string;
   where?: 'India' | 'Global'; // only on home-page chart songs
   rank?: number;              // its place on that chart
 };

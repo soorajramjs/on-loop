@@ -54,6 +54,9 @@ async function askSwitchboard(list: Ask[]): Promise<Map<string, V3>> {
             'You rate how a music artist typically sounds, judging by their best-known songs. For each artist give three whole numbers from 1 to 5: ' +
             'energy (1 calm and slow, 5 loud and fast), brightness (1 sad, dark or bittersweet, 5 happy and upbeat), ' +
             'depth (1 simple and catchy, 5 layered, poetic or complex). If you do not know an artist, use 0 for all three. ' +
+            'Use the whole range and compare against these fixed points (energy, brightness, depth): Arijit Singh 2,2,3; Lata Mangeshkar 2,3,4; ' +
+            'Kishore Kumar 3,4,3; Taylor Swift 3,4,3; Dua Lipa 4,5,2; Karan Aujla 4,3,2; Metallica 5,1,3; Bon Iver 1,2,5; Radiohead 2,1,5; ' +
+            'Coldplay 3,4,2; Norah Jones 1,3,3; Queen 4,4,4; A.R. Rahman 3,3,5; Bad Bunny 4,4,2; Phoebe Bridgers 1,1,4. ' +
             'Reply with JSON only: {"artists":[{"name":"...","energy":n,"brightness":n,"depth":n}]}' },
           { role: 'user', content: list.map(a => `${a.name} (${a.language}${a.genre ? `, ${a.genre}` : ''}${a.filmShare >= .3 ? ', film music' : ''})`).join('\n') },
         ],

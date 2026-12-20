@@ -9,7 +9,7 @@ type ITArtist = { wrapperType: string; artistId: number; artistName: string; pri
 type ITCollection = { wrapperType: string; artistId: number; artworkUrl100: string };
 type ITTrack = {
   wrapperType: string; trackId?: number; kind?: string; trackName: string; artistName: string; artistId: number;
-  releaseDate?: string; primaryGenreName?: string; artworkUrl100?: string; previewUrl?: string;
+  releaseDate?: string; primaryGenreName?: string; collectionName?: string; artworkUrl100?: string; previewUrl?: string;
 };
 
 async function get<T>(path: string, revalidate = DAY): Promise<T[]> {
@@ -31,6 +31,7 @@ export function toSong(t: ITTrack): Song {
     preview: t.previewUrl ?? null,
     id: t.trackId,
     artistId: t.artistId,
+    album: t.collectionName,
   };
 }
 

@@ -33,7 +33,7 @@
 
 People love showing what they listen to. Wrapped proves it once a year. On Loop does it any day, in a minute, with no login.
 
-You add five artists or bands, or drop a screenshot of your listening history or a playlist. Or just tell it the song you're playing right now. It looks them up, works out how each one sounds (calm or loud, bright or bittersweet, simple or layered), their languages, how rare they are and whether they make film music, then reads your **playlist sign**: **The Quiet Romantic**, **The Spark**, **The Storm Chaser**, **The Restless Explorer** and four more. Like a horoscope, it comes with a B-side (your second sign), a strength, a watch-out, a green flag, a red flag, a best match and a clash.
+You add five artists or bands, or drop a screenshot of your listening history or a playlist. Or just tell it the song you're playing right now. It looks them up, works out how each one sounds (calm or loud, bright or bittersweet, simple or layered), their languages, how rare they are and whether they make film music, then reads your **playlist sign**: **The Quiet Romantic**, **The Spark**, **The Storm Chaser**, **The Crate Digger**, **The Daydreamer** and seven more. There are twelve, like the zodiac, tuned so no one sign hogs the results. Like a horoscope, it comes with a B-side (your second sign), a strength, a watch-out, a green flag, a red flag, a best match and a clash.
 
 The point is to send it on: your sign comes as a story-sized card with your **sound print**, a ring for each artist drawn from how they sound.
 
@@ -67,7 +67,7 @@ So language comes first. Apple's India catalogue labels songs Tamil, Telugu, Bol
               Switchboard (or genre rules) ──► how each artist sounds
                                    │
                                    ▼
-                 scores pick 1 of 8 signs + B-side + receipts
+                 scores pick 1 of 12 signs + B-side + receipts
                                    │
           ┌────────────────────────┼─────────────────────────┐
           ▼                        ▼                         ▼
@@ -105,7 +105,7 @@ No AI writes the read. Every line is written by hand for each sign, and the rece
 
 <img src="docs/assets/screens/match-input.jpg" alt="The match page with two lists of five artists" width="100%">
 
-<img src="docs/assets/screens/match.jpg" alt="An 87% match between The Storm Chaser and The Night Thinker" width="100%">
+<img src="docs/assets/screens/match.jpg" alt="A 78% match between The Storm Chaser and The Maximalist" width="100%">
 
 <img src="docs/assets/screens/match-questions.jpg" alt="Where you meet, where you don't, questions to ask, a song and the first road trip" width="100%">
 
@@ -130,7 +130,7 @@ Open http://localhost:3000. No keys are needed. To let typed feelings fall back 
 
 | File | What it does |
 |---|---|
-| `src/lib/signs.ts` | The eight signs: every line of their copy, glyphs and matches |
+| `src/lib/signs.ts` | The twelve signs: every line of their copy, glyphs and matches |
 | `src/lib/match.ts` | Do our playlists match?: score, where you meet, questions, road trip |
 | `src/lib/soundprint.ts` | Draws the sound-print rings from each artist's sound |
 | `src/lib/read.ts` | The read engine: language, rarity, sign scores, receipts, song of the week |

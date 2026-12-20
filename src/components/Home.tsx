@@ -149,7 +149,7 @@ export default function Home({ onMatch, chart, top5, setTop5, onRead, onSong, st
           </div>
         </section>
       )}
-      <footer className="foot" id="how">How it works: we look up your five artists on Apple&apos;s free music catalogue (language, film music) and Spotify listener counts, rate how each one sounds (calm or loud, bright or bittersweet, simple or layered), and match that to one of eight signs. No login, nothing stored. A horoscope, not a diagnosis.</footer>
+      <footer className="foot" id="how">How it works: we look up your five artists on Apple&apos;s free music catalogue (language, film music) and Spotify listener counts, rate how each one sounds (calm or loud, bright or bittersweet, simple or layered), and match that to one of twelve signs. No login, nothing stored. A horoscope, not a diagnosis.</footer>
     </main>
   );
 }

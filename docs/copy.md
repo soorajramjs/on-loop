@@ -10,7 +10,7 @@
 
 ## Where the copy lives
 
-- **Playlist signs:** every line for the eight signs (traits, strength, watch-out, flags, B-side, best match, clash) is in `src/lib/signs.ts`.
+- **Playlist signs:** every line for the twelve signs (traits, strength, watch-out, flags, B-side, best match, clash) is in `src/lib/signs.ts`.
 - **Receipts ("Why we think so"):** built from the data in `src/lib/read.ts`.
 - **Match page:** verdicts, "where you meet / don't", road trip and the fallback questions are in `src/lib/match.ts`.
 
@@ -23,7 +23,7 @@
 
 ## Removed
 
-- **Personas from the first version** (Deep Diver, The Loyalist, Passport Holder…). Replaced by the eight playlist signs.
+- **Personas from the first version** (Deep Diver, The Loyalist, Passport Holder…). Replaced by the playlist signs (eight at first, twelve since December 2026).
 - **Year spans as insights.** "Your five sit between 2016 and 2023" says nothing about a person.
 - **"Past the Hits" and the deep-cut rank.** Apple's search order called #1 songs deep cuts.
 - **"Worldwide" as a genre.** It's a store label, not a sound.
