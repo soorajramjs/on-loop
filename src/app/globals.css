@@ -188,6 +188,8 @@ img{display:block}
 
 /* ===== round 3b: loading, result, share, video ===== */
 .logo{cursor:pointer}
+.brand{cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.byline{font-size:12px;font-weight:500;color:#9a9a92;letter-spacing:.01em;padding-left:30px}
 .play{text-decoration:none}
 .ghost{display:flex;align-items:center;gap:10px;color:#fff}
 /* loading */

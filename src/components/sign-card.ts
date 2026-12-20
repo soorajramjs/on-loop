@@ -22,6 +22,7 @@ export async function makeSignCard(read: Read): Promise<Blob | null> {
   // logo
   x.strokeStyle = '#ff5a1f'; x.lineWidth = 8; x.beginPath(); x.arc(106, 116, 18, 0, Math.PI * 2); x.stroke(); x.fillStyle = '#ff5a1f'; x.beginPath(); x.arc(126, 96, 7, 0, Math.PI * 2); x.fill();
   x.fillStyle = '#fff'; x.font = `800 40px ${tight}`; x.fillText('on loop', 140, 130);
+  x.fillStyle = 'rgba(255,255,255,.55)'; x.font = `500 24px ${body}`; x.fillText('by Sooraj Ram', 142, 166);
 
   // sign name
   x.fillStyle = S.color; x.font = `700 30px ${tight}`; x.fillText('M Y   P L A Y L I S T   S I G N', 90, 250);

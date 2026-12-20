@@ -123,7 +123,7 @@ export default function OnLoop({ chart }: { chart: Chart }) {
   return (
     <>
       <nav className="nav">
-        <div className="logo" onClick={() => goHome()}><span className="loopmark" />on loop</div>
+        <div className="brand" onClick={() => goHome()}><div className="logo"><span className="loopmark" />on loop</div><span className="byline">by Sooraj Ram</span></div>
         <div className="navr"><a onClick={openMatch} className={view === 'match' || view === 'pair' ? 'on' : ''}>Do our playlists match?</a><a href="#how" onClick={() => goHome()}>How it works</a></div>
       </nav>
 

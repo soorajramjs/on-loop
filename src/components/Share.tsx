@@ -31,6 +31,7 @@ export async function makeCard(card: CardData): Promise<Blob | null> {
   // logo
   x.strokeStyle = '#ff5a1f'; x.lineWidth = 10; x.beginPath(); x.arc(100, 120, 22, 0, Math.PI * 2); x.stroke(); x.fillStyle = '#ff5a1f'; x.beginPath(); x.arc(124, 96, 9, 0, Math.PI * 2); x.fill();
   x.fillStyle = '#fff'; x.font = `800 46px ${tight}`; x.fillText('on loop', 140, 136);
+  x.fillStyle = 'rgba(255,255,255,.6)'; x.font = `500 26px ${body}`; x.fillText('by Sooraj Ram', 142, 176);
   // fanned covers
   const n = imgs.length, mid = (n - 1) / 2;
   const half = one ? 250 : 170;

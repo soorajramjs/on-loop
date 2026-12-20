@@ -24,7 +24,25 @@ export const INDIAN_LANGS = new Set(['Tamil', 'Telugu', 'Malayalam', 'Kannada', 
 // labels like "Punjabi Pop" or "Tamil Film" carry the language inside them
 const langFromLabel = (g: string) => LANG[g] ?? Object.entries(LANG).find(([k]) => k.length > 4 && g.includes(k))?.[1];
 
+// When the store only says "Rock" or "Pop", the song titles often give the language away
+// ("Dil Mere", "Yeh Zindagi Hai"). Only words that aren't also English or Spanish are listed.
+const TITLE_WORDS: [string, RegExp][] = [
+  ['Hindi', /\b(dil|mere|meri|mera|tum|tera|teri|tere|hai|hain|yeh|woh|kabhi|zindagi|yaar|pyaar|pyar|ishq|mohabbat|khuda|saath|sapne|raat|aankhein|jaana|jaane|kya|nahi|nahin|hum|mujhe|tujhe|kaise|kaisey|baatein|aaj|khudi|manzil|safar|aakhri|bandey|bande|chalo|suno|phir|dost|dard|mein|aur|jaan|jahan|duniya|tujhse|mujhse)\b/i],
+  ['Punjabi', /\b(kudi|munda|jatt|sohneya|mainu|tainu|jind|yaara|gabru|nachdi)\b/i],
+  ['Tamil', /\b(kadhal|nenjam|unnai|ennai|penne|kanne|naan|enna|illai|uyire|anbe|kannamma)\b/i],
+];
+function languageFromTitles(songs: Song[]): string | null {
+  if (songs.length < 3) return null;
+  const hits = TITLE_WORDS.map(([lang, re]) => [lang, songs.filter(s => re.test(s.title)).length] as const).sort((a, b) => b[1] - a[1]);
+  return hits[0][1] >= Math.max(2, songs.length * .3) ? hits[0][0] : null;
+}
+
 export function languageOf(songs: Song[], artistGenre: string) {
+  const l = languageFromLabels(songs, artistGenre);
+  return l === 'English' || l === 'Indian' ? languageFromTitles(songs) ?? l : l;
+}
+
+function languageFromLabels(songs: Song[], artistGenre: string) {
   const votes = new Map<string, number>();
   let vague = 0, western = 0;
   // songs come best-known first, so earlier songs weigh a little more
