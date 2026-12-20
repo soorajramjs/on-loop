@@ -1,0 +1,93 @@
+# Setup guide
+
+## Needs
+
+- Node.js 22 or newer
+- Nothing else. Every data source is free and keyless.
+
+## Run locally
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # check a production build
+```
+
+## Optional: Switchboard (artist sound and typed feelings)
+
+Switchboard is used in two places, both optional:
+
+1. **Rating how each artist sounds.** The sign needs energy (calm to loud), mood (bittersweet to bright) and depth (simple to layered) for every artist. The app asks the `json` lane once per artist and remembers the answer. This matters most for Indian artists, where Apple's genre only names the language ("Tamil"), so Anirudh and Sid Sriram would otherwise look the same.
+2. **Typed feelings.** When someone picks "Something else…" and no keyword matches, the `fast` lane picks one of the five moods.
+3. **The match page.** The `json` lane writes one pair line and three questions. Each is kept only if it is short, has no emoji or exclamation mark, avoids astrology words and names an artist from the lists (the questions, one of theirs). Otherwise hand-written templates are used.
+
+Each app gets its own key from [Inference Switchboard](../../inference-switchboard):
+
+```
+npm run new-app-key -- on-loop 300    # in the switchboard folder: a key capped at 300 calls a day
+npm run sync-keys -- APP_KEYS         # tell the live switchboard about it
+npx vercel --prod                     # redeploy the switchboard so the key works
+```
+
+Then put the two lines it printed in this app's `.env.local` (and Vercel's settings when you deploy):
+
+```
+SWITCHBOARD_URL=https://<your-switchboard>.vercel.app/v1
+SWITCHBOARD_KEY=<the key it printed>
+```
+
+Without them, genre rules rate the artists and unmatched feelings fall back to "just vibing".
+
+## How the playlist sign works
+
+- Each artist gets three scores from 0 to 1: energy, brightness and depth (the three sound dimensions in Greenberg et al., 2016).
+- Every sign gets a score from those averages and from the facts: languages (Restless Explorer), artists 15+ years old (Loyal Heart), the world's 300 biggest artists (Crowd Pleaser), film composers (Storyteller). The top score is your sign, and the next one is your B-side.
+- "Why we think so" names the two artists that pull hardest towards your sign, then your languages and your rarest pick.
+- **Song of the week** comes from the mood pool for your sign, in your main language, and changes every Monday.
+- All sign copy lives in `src/lib/signs.ts`. Edit it there.
+
+## Data sources
+
+| Source | Used for | Key | Caching |
+|---|---|---|---|
+| iTunes Search API (`country=IN`) | Artist search, artist songs, language labels, years, covers, 30-second previews | None | 1 hour (search), 1 day (songs), 1 week (mood songs) |
+| Apple Music RSS (India, most played) | The "Top songs in India" rail | None | 1 day |
+| kworb.net Spotify listener pages | Monthly listeners for the top 5,000 artists | None (unofficial; robots.txt allows) | 1 day |
+
+Apple's Search API allows roughly 20 calls a minute per server. Caching keeps normal use well inside that. If many people use it at once, results can come back thin for a minute and then recover.
+
+## How the screenshot reader works
+
+1. The image never leaves the browser. Tesseract.js reads its text there; its English model (about 2 MB) downloads once from a CDN on first use.
+2. Dark-mode screenshots are flipped to dark-on-light and enlarged before reading, which makes the text much easier to read.
+3. Real screenshots carry row numbers, text printed on cover art, and icons. The song text all starts at one left edge, so `src/lib/screenshot.ts` keeps confident words from that column only. Short words like "QQ" (a heart icon) need extra confidence.
+4. Every app lays a song out as a tight pair: title, then artist just below, then a bigger gap. The second line of each pair is read as the artist. In "Artist · Album" lines (Amazon Music, YouTube Music) the part after the dot barely counts, and names cut off with "…" are dropped.
+5. Misread copies of one name are merged, and only names seen on an artist line go to `/api/match`, which keeps a name only if the catalogue has an artist spelled almost the same way. OCR slips like "Ravichandar" still match, and a near-miss on a famous name ("The Weekend") goes to the famous artist.
+6. The names that appear most often fill the top 5. If fewer than three are found, the app offers to add the rest by name.
+
+Sample screenshots for testing go in `data/samples/` (git-ignored).
+
+## How "Playing now" works
+
+- **Typed:** iTunes song search on the India store; you pick the right version.
+- **Links:** Spotify links are read from Spotify's public embed page (title and artists), YouTube and YouTube Music from YouTube's free oEmbed (video title and channel), Apple Music links carry the track id, and JioSaavn links spell the song name in the address. Each becomes a song search; one clear match goes straight to the read.
+- **The read** (`src/lib/nowplaying.ts`) checks the release year, language (from the artist's whole catalogue), whether it's on Apple Music India's chart this week, and the artist's Spotify listeners. The first rule that fits picks the headline: On the Pulse, The Comfort Rewind, The Interval Scene, The Early Finder, Fresh Off the Press, Main Character Moment or On Your Loop.
+- "Get your full read" puts the song's artist into the top 5.
+
+## Deploy
+
+It's a standard Next.js 16 app and runs on Vercel's Hobby plan. Add the two Switchboard variables in the project settings if you want AI ratings for artists' sound.
+
+## Tuning the read
+
+- **Personas** live in `src/lib/read.ts` (`P`), and the rule order that picks one is in `readMusic()`.
+- **Language labels** map in `LANG`; add a label there if an artist lands in the wrong language.
+- **Mood songs** live in `POOL` in `src/lib/moods.ts`, as `[title, artist]` pairs per language. Use an artist name that appears only on the version you want; for example, "Naatu Naatu" is keyed on Kaala Bhairava so it finds RRR, not an older film's song of the same name.
+
+## How "Do our playlists match?" works
+
+- Both fives get a full sign read. The score is 30 + up to 68 points: how alike the two sound (35%), shared languages (25%), shared artists (20%) and how the two signs get on (20%).
+- "Where you meet" and "where you don't" come from shared artists and languages, and from the gaps in loudness and brightness.
+- The road-trip aux goes to the louder, brighter five; the skip-button fight is each side's artist furthest from the other's sound.
+- The song for the two of you is a "falling for someone" pick in a language you share, not by any of your ten artists.
+
